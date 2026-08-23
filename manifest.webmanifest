@@ -1,16 +1,16 @@
 {
-  "name": "Merseong.io",
+  "name": "Merseong",
   "short_name": "Merseong",
-  "description": "Ya-Ho",
-  "display": "fullscreen",
+  "description": "브라우저만으로 굴러가는 작은 도구 모음",
+  "display": "standalone",
   "icons": [
     {
-      "src": "images/logo.png",
+      "src": "/images/logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
-  "start_url": "/index.html",
-  "theme_color": "black",
-  "background_color": "gray"
+  "start_url": "/",
+  "theme_color": "#478ac9",
+  "background_color": "#ffffff"
 }

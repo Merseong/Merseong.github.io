@@ -1,51 +1,51 @@
-const _version = "v1";
-const cacheName = "v2";
+const cacheName = "v3";
 const cacheList = [
+  "/",
+  "/index.html",
+  "/styles.css",
+  "/src/app.js",
   "/manifest.webmanifest",
-  "/images/1.png",
-  "/images/733553.png",
   "/images/favicon.png",
   "/images/logo.png",
-  "/nicepage.js",
-  "/jquery.js",
-  "/nicepage.css",
-  "/Home.css",
+  "/images/733553.png",
 ];
-
-function log(msg) {
-  console.log(`[ServiceWorker ${_version}] ${msg}`);
-}
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  log("INSTALL");
-  caches.open(cacheName).then((cache) => {
-    log("Caching app shell");
-    return cache.addAll(cacheList);
-  });
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(cacheList)));
 });
 
 self.addEventListener("activate", (event) => {
-  log("ACTIVATE");
   event.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(
-        keyList.map((key) => {
-          if (key !== cacheName) {
-            log("Remove old cache " + key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches
+      .keys()
+      .then((keyList) =>
+        Promise.all(
+          keyList.filter((key) => key !== cacheName).map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  log("FETCH " + event.request.url);
+  const url = new URL(event.request.url);
+
+  // services.json은 카드 추가가 바로 반영되도록 네트워크 우선
+  if (url.origin === self.location.origin && url.pathname === "/services.json") {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(cacheName).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
+    caches.match(event.request).then((response) => response || fetch(event.request))
   );
 });
