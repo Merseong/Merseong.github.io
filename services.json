@@ -10,5 +10,11 @@
     "description": "타일을 돌려 파이프를 잇는 퍼즐 게임.",
     "href": "/pipe/",
     "tags": ["game", "unity"]
+  },
+  {
+    "title": "필름 스캔 EXIF 편집기",
+    "description": "스캔한 필름 사진에 EXIF를 일괄로 넣고 ZIP으로 받습니다.",
+    "href": "/web-exif-for-film/",
+    "tags": ["photo", "film"]
   }
 ]
